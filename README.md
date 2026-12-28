@@ -16,6 +16,16 @@ Node 24 (see `.nvmrc`).
 | `npm run typecheck`               | Type check, tests included |
 | `npm run build`                   | Compile to `dist/`         |
 
+## Public API
+
+| Route                 | Result                                  |
+| --------------------- | --------------------------------------- |
+| `GET /health`         | Service status                          |
+| `GET /fields`         | Approved fields                         |
+| `GET /clients`        | Businesses with an approved field       |
+| `POST /registrations` | Register an owner and a field (pending) |
+| `POST /bookings`      | Request a booking (pending)             |
+
 ## Layout
 
 - `src/domain`: business rules. Imports nothing from the other layers.

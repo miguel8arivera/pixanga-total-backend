@@ -14,7 +14,8 @@
     "test:integration": "vitest run integration",
     "db:up": "docker compose up -d --wait",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "npm run build && node dist/adapters/persistence/migrate.js"
+    "db:migrate": "npm run build && node dist/adapters/persistence/migrate.js",
+    "dev": "npm run build && node dist/local-server.js"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
@@ -26,6 +27,7 @@
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "zod": "4.6.7"
   }
 }

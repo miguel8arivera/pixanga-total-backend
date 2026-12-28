@@ -1,5 +1,12 @@
 import { DomainError } from '../domain/errors.js'
-import { type Field, moderate, type Registration, register } from '../domain/field.js'
+import {
+  type Field,
+  type FieldStatus,
+  moderate,
+  type Owner,
+  type Registration,
+  register,
+} from '../domain/field.js'
 import type { Clock, FieldRepository, IdGenerator } from './ports.js'
 
 /** What anyone may see: no owner data. */
@@ -35,8 +42,12 @@ export function fieldUseCases(fields: FieldRepository, clock: Clock, ids: IdGene
       return [...new Set(owners.map((o) => o.businessName))].map((name) => ({ name }))
     },
 
-    listPendingFields(): Promise<Field[]> {
-      return fields.findByStatus('pending')
+    /** For the administrator: includes the owner, to contact them before approving. */
+    async listFields(status: FieldStatus): Promise<(Field & { owner: Owner | undefined })[]> {
+      const found = await fields.findByStatus(status)
+      const owners = await fields.findOwners([...new Set(found.map((f) => f.ownerId))])
+      const byId = new Map(owners.map((owner) => [owner.id, owner]))
+      return found.map((field) => ({ ...field, owner: byId.get(field.ownerId) }))
     },
 
     async moderateField(id: string, decision: 'approved' | 'rejected'): Promise<void> {

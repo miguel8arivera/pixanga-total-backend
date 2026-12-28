@@ -41,7 +41,7 @@ describe('fields', () => {
   it('keeps a new registration out of public lists (R1, R2)', async () => {
     await app.fields.registerField(registration)
 
-    expect(await app.fields.listPendingFields()).toHaveLength(1)
+    expect(await app.fields.listFields('pending')).toHaveLength(1)
     expect(await app.fields.listPublicFields()).toEqual([])
     expect(await app.fields.listClients()).toEqual([])
   })
@@ -73,7 +73,7 @@ describe('fields', () => {
       code: 'INVALID_DATA',
       issues: { phone: expect.any(String), consent: expect.any(String) },
     })
-    expect(await app.fields.listPendingFields()).toEqual([])
+    expect(await app.fields.listFields('pending')).toEqual([])
   })
 })
 

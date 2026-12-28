@@ -7,10 +7,12 @@ import { createApp } from './composition.js'
 const url = process.env.DATABASE_URL ?? 'postgres://postgres@127.0.0.1:5433/pichanga'
 const port = Number(process.env.PORT ?? 3000)
 const handle = createApp(connect(url).db)
+// No token configured means no admin access.
+const adminToken = process.env.ADMIN_TOKEN
 const cors = {
   'access-control-allow-origin': 'http://localhost:5173',
-  'access-control-allow-methods': 'GET,POST',
-  'access-control-allow-headers': 'content-type',
+  'access-control-allow-methods': 'GET,POST,PATCH',
+  'access-control-allow-headers': 'content-type,authorization',
 }
 
 createServer(async (request, response) => {
@@ -25,9 +27,12 @@ createServer(async (request, response) => {
     // Stop keeping data once over the limit: the router answers 413.
     if (size <= MAX_BODY_BYTES + chunk.length) chunks.push(chunk)
   }
+  const { pathname, searchParams } = new URL(request.url ?? '/', 'http://localhost')
   const result = await handle({
     method: request.method ?? 'GET',
-    path: new URL(request.url ?? '/', 'http://localhost').pathname,
+    path: pathname,
+    query: Object.fromEntries(searchParams),
+    isAdmin: !!adminToken && request.headers.authorization === `Bearer ${adminToken}`,
     body: Buffer.concat(chunks).toString('utf8'),
   })
   response.writeHead(result.statusCode, { ...result.headers, ...cors }).end(result.body)

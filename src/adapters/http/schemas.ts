@@ -17,6 +17,12 @@ export const registrationSchema = z.object({
   lng: z.number(),
 })
 
+export const fieldStatusSchema = z.enum(['pending', 'approved', 'rejected'])
+
+export const fieldDecisionSchema = z.object({ status: z.enum(['approved', 'rejected']) })
+
+export const bookingDecisionSchema = z.object({ status: z.enum(['confirmed', 'cancelled']) })
+
 export const bookingSchema = z.object({
   fieldId: text,
   date: text,

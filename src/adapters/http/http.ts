@@ -2,6 +2,9 @@ export interface HttpRequest {
   method: string
   path: string
   body?: string | undefined
+  query?: Record<string, string | undefined> | undefined
+  /** Set only by the entry point, after it has verified who is calling. */
+  isAdmin?: boolean
 }
 
 export interface HttpResponse {

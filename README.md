@@ -26,6 +26,17 @@ Node 24 (see `.nvmrc`).
 | `POST /registrations` | Register an owner and a field (pending) |
 | `POST /bookings`      | Request a booking (pending)             |
 
+## Admin API
+
+Every route needs the administrator: a Cognito token in AWS. Locally, start with `ADMIN_TOKEN=<any value> npm run dev` and send `Authorization: Bearer <that value>`.
+
+| Route                              | Result                                    |
+| ---------------------------------- | ----------------------------------------- |
+| `GET /admin/fields?status=pending` | Fields with owner contact                 |
+| `PATCH /admin/fields/{id}`         | `{"status":"approved"}` or `"rejected"`   |
+| `GET /admin/bookings`              | All bookings                              |
+| `PATCH /admin/bookings/{id}`       | `{"status":"confirmed"}` or `"cancelled"` |
+
 ## Layout
 
 - `src/domain`: business rules. Imports nothing from the other layers.

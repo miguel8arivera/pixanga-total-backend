@@ -4,7 +4,7 @@ Each task is one reviewable pull request with its tests. Backend repository: `pi
 
 ## Backend
 
-- [ ] **T1. Scaffold.** TypeScript project, hexagonal folders, lint, test runner, CI check, `develop` and `main` branches. _Done when:_ build and tests run in CI.
+- [x] **T1. Scaffold.** TypeScript project, hexagonal folders, lint, test runner, CI check, `develop` and `main` branches. _Done when:_ build and tests run in CI.
 - [ ] **T2. Domain.** Field, owner and booking rules and use cases, with unit tests. Dates in `America/Lima`. _Covers:_ R1, R2, R3, R7, R8, R9.
 - [ ] **T3. Persistence.** Drizzle schema, migrations, repositories, partial unique index. Local PostgreSQL in Docker. _Done when:_ integration tests pass, including two confirmations of the same slot. _Covers:_ R7.
 - [ ] **T4. Public API.** `POST /registrations`, `GET /fields`, `GET /clients`, `POST /bookings`. _Done when:_ tests prove no personal data or unapproved field is returned. _Covers:_ R1, R2, R4, R5, R6, R8, R9.

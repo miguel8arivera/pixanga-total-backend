@@ -3,7 +3,13 @@ import type { bookingUseCases } from '../../application/bookings.js'
 import type { fieldUseCases } from '../../application/fields.js'
 import { DomainError, type ErrorCode } from '../../domain/errors.js'
 import { type HttpRequest, type HttpResponse, json, MAX_BODY_BYTES } from './http.js'
-import { bookingSchema, registrationSchema } from './schemas.js'
+import {
+  bookingDecisionSchema,
+  bookingSchema,
+  fieldDecisionSchema,
+  fieldStatusSchema,
+  registrationSchema,
+} from './schemas.js'
 
 export interface UseCases {
   fields: ReturnType<typeof fieldUseCases>
@@ -17,13 +23,9 @@ const STATUS: Record<ErrorCode, number> = {
   SLOT_TAKEN: 409,
 }
 
-function parse<T>(schema: z.ZodType<T>, body: string | undefined): T {
-  let data: unknown
-  try {
-    data = JSON.parse(body ?? '')
-  } catch {
-    throw new DomainError('INVALID_DATA', 'The body must be valid JSON.')
-  }
+type Route = (request: HttpRequest, id: string) => Promise<HttpResponse>
+
+function validate<T>(schema: z.ZodType<T>, data: unknown): T {
   const result = schema.safeParse(data)
   if (result.success) return result.data
   const issues = Object.fromEntries(
@@ -32,8 +34,18 @@ function parse<T>(schema: z.ZodType<T>, body: string | undefined): T {
   throw new DomainError('INVALID_DATA', 'The data is invalid.', issues)
 }
 
+function parse<T>(schema: z.ZodType<T>, body: string | undefined): T {
+  let data: unknown
+  try {
+    data = JSON.parse(body ?? '')
+  } catch {
+    throw new DomainError('INVALID_DATA', 'The body must be valid JSON.')
+  }
+  return validate(schema, data)
+}
+
 export function createRouter({ fields, bookings }: UseCases) {
-  const routes: Record<string, (request: HttpRequest) => Promise<HttpResponse>> = {
+  const routes: Record<string, Route> = {
     'GET /health': async () => json(200, { status: 'ok' }),
     'GET /fields': async () => json(200, await fields.listPublicFields()),
     'GET /clients': async () => json(200, await fields.listClients()),
@@ -41,16 +53,39 @@ export function createRouter({ fields, bookings }: UseCases) {
       json(201, await fields.registerField(parse(registrationSchema, body))),
     'POST /bookings': async ({ body }) =>
       json(201, await bookings.requestBooking(parse(bookingSchema, body))),
+
+    'GET /admin/fields': async ({ query }) => {
+      const status = validate(fieldStatusSchema, query?.status ?? 'pending')
+      return json(200, await fields.listFields(status))
+    },
+    'PATCH /admin/fields/{id}': async ({ body }, id) => {
+      const { status } = parse(fieldDecisionSchema, body)
+      await fields.moderateField(id, status)
+      return json(200, { id, status })
+    },
+    'GET /admin/bookings': async () => json(200, await bookings.listBookings()),
+    'PATCH /admin/bookings/{id}': async ({ body }, id) => {
+      const { status } = parse(bookingDecisionSchema, body)
+      await (status === 'confirmed' ? bookings.confirmBooking(id) : bookings.cancelBooking(id))
+      return json(200, { id, status })
+    },
   }
 
   return async function handle(request: HttpRequest): Promise<HttpResponse> {
-    const route = routes[`${request.method} ${request.path}`]
+    // Checked before routing, so anonymous callers learn nothing about admin routes.
+    if (request.path.startsWith('/admin') && request.isAdmin !== true) {
+      return json(401, { code: 'UNAUTHORIZED', message: 'Sign in as administrator.' })
+    }
+    const [, pattern, id = ''] =
+      /^(\/admin\/(?:fields|bookings))\/([^/]+)$/.exec(request.path) ?? []
+    const path = pattern ? `${pattern}/{id}` : request.path
+    const route = routes[`${request.method} ${path}`]
     if (!route) return json(404, { code: 'NOT_FOUND', message: 'Unknown route.' })
     if (Buffer.byteLength(request.body ?? '') > MAX_BODY_BYTES) {
       return json(413, { code: 'INVALID_DATA', message: 'The body is too large.' })
     }
     try {
-      return await route(request)
+      return await route(request, id)
     } catch (error) {
       if (error instanceof DomainError) {
         const { code, message, issues } = error

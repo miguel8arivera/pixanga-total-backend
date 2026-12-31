@@ -58,11 +58,11 @@ Then create the administrator in the Cognito user pool. Every user in that pool 
 
 `main` -> TeamCity (`Pixanga Total Backend / Release`) -> Octopus (`pixanga-total-backend`) -> AWS.
 
-| Script          | Runs in  | Purpose                                                               |
-| --------------- | -------- | --------------------------------------------------------------------- |
-| `ci/package.sh` | TeamCity | Build the zip: template, Lambda bundle, migrations and CDK CLI        |
-| `ci/release.sh` | TeamCity | Upload the package, deploy it to `PROD` and wait for the result       |
-| `ci/deploy.sh`  | Octopus  | Apply migrations, deploy the stack and check the API                  |
+| Script          | Runs in  | Purpose                                                         |
+| --------------- | -------- | --------------------------------------------------------------- |
+| `ci/package.sh` | TeamCity | Build the zip: template, Lambda bundle, migrations and CDK CLI  |
+| `ci/release.sh` | TeamCity | Upload the package, deploy it to `PROD` and wait for the result |
+| `ci/deploy.sh`  | Octopus  | Apply migrations, deploy the stack and check the API            |
 
 - Only `main` is released. Integration tests run in GitHub Actions, because the TeamCity agent has no PostgreSQL.
 - Migrations run before the deploy, so each one must also work with the version already running.

@@ -37,11 +37,29 @@ Every route needs the administrator: a Cognito token in AWS. Locally, start with
 | `GET /admin/bookings`              | All bookings                              |
 | `PATCH /admin/bookings/{id}`       | `{"status":"confirmed"}` or `"cancelled"` |
 
+## Infrastructure
+
+`infra/` is an AWS CDK app: API Gateway (HTTP API), Lambda and a Cognito user pool for the administrator. `npm run synth` builds the template and the Lambda bundle in `cdk.out/` without AWS credentials.
+
+Before the first deploy, in `us-east-1`:
+
+1. Create the SSM `SecureString` parameter `/pixanga/prod/database-url` with the pooled Neon connection string. It never goes in the repository.
+2. Prepare the account once with `npx cdk bootstrap`.
+
+Deploy, using the frontend URL without a trailing slash:
+
+```bash
+npx cdk deploy --parameters FrontendOrigin=https://<distribution>.cloudfront.net
+```
+
+Then create the administrator in the Cognito user pool. Every user in that pool is an administrator, and self sign-up is disabled.
+
 ## Layout
 
 - `src/domain`: business rules. Imports nothing from the other layers.
 - `src/application`: use cases and ports. Imports only the domain.
 - `src/adapters`: HTTP and persistence implementations.
+- `infra`: AWS resources.
 
 ## Branches
 

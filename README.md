@@ -46,13 +46,29 @@ Before the first deploy, in `us-east-1`:
 1. Create the SSM `SecureString` parameter `/pixanga/prod/database-url` with the pooled Neon connection string. It never goes in the repository.
 2. Prepare the account once with `npx cdk bootstrap`.
 
-Deploy, using the frontend URL without a trailing slash:
+The pipeline deploys. To deploy by hand, use the frontend URL without a trailing slash:
 
 ```bash
-npx cdk deploy --parameters FrontendOrigin=https://<distribution>.cloudfront.net
+npx cdk deploy PixangaBackendProd --parameters FrontendOrigin=https://<distribution>.cloudfront.net
 ```
 
 Then create the administrator in the Cognito user pool. Every user in that pool is an administrator, and self sign-up is disabled.
+
+## Pipeline
+
+`main` -> TeamCity (`Pixanga Total Backend / Release`) -> Octopus (`pixanga-total-backend`) -> AWS.
+
+| Script          | Runs in  | Purpose                                                               |
+| --------------- | -------- | --------------------------------------------------------------------- |
+| `ci/package.sh` | TeamCity | Build the zip: template, Lambda bundle, migrations and CDK CLI        |
+| `ci/release.sh` | TeamCity | Upload the package, deploy it to `PROD` and wait for the result       |
+| `ci/deploy.sh`  | Octopus  | Apply migrations, deploy the stack and check the API                  |
+
+- Only `main` is released. Integration tests run in GitHub Actions, because the TeamCity agent has no PostgreSQL.
+- Migrations run before the deploy, so each one must also work with the version already running.
+- Octopus gets short-lived AWS credentials through OIDC. Only this project, deploying to `PROD`, can use the role. It is defined in `infra/deploy-access.ts`, and an administrator deploys changes to it by hand: `npx cdk deploy PixangaBackendDeployAccess`.
+- TeamCity takes `env.OCTOPUS_URL`, `env.OCTOPUS_SPACE` and `env.OCTOPUS_API_KEY` from the root project, so new projects inherit them.
+- To roll back the code, redeploy the previous release in Octopus. Migrations are not reverted.
 
 ## Layout
 

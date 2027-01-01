@@ -32,6 +32,26 @@ describe('BackendStack', () => {
     })
   })
 
+  it('ends an administrator session after 24 hours at most', () => {
+    const [client] = Object.values(template.findResources('AWS::Cognito::UserPoolClient'))
+    const { RefreshTokenValidity, AccessTokenValidity, IdTokenValidity, TokenValidityUnits } =
+      client?.Properties ?? {}
+
+    expect(TokenValidityUnits).toEqual({
+      RefreshToken: 'minutes',
+      AccessToken: 'minutes',
+      IdToken: 'minutes',
+    })
+    expect(RefreshTokenValidity + Math.max(AccessTokenValidity, IdTokenValidity)).toBe(24 * 60)
+  })
+
+  it('recovers a forgotten password only through the verified email', () => {
+    template.hasResourceProperties('AWS::Cognito::UserPool', {
+      AccountRecoverySetting: { RecoveryMechanisms: [{ Name: 'verified_email', Priority: 1 }] },
+      AutoVerifiedAttributes: ['email'],
+    })
+  })
+
   it('gives the function the parameter name, never the database URL', () => {
     template.hasResourceProperties('AWS::Lambda::Function', {
       Environment: { Variables: { DATABASE_URL_PARAMETER: '/test/database-url' } },

@@ -10,6 +10,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core'
+import { CITIES, FIELD_TYPES } from '../../domain/field.js'
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull()
 
@@ -31,7 +32,9 @@ export const fields = pgTable(
       .notNull()
       .references(() => owners.id),
     name: text('name').notNull(),
-    type: text('type', { enum: ['futbol-8', 'futbol-9', 'futbol-11'] }).notNull(),
+    type: text('type', { enum: FIELD_TYPES }).notNull(),
+    // Every field was in Tacna before cities existed.
+    city: text('city', { enum: CITIES }).notNull().default('tacna'),
     address: text('address').notNull(),
     lat: doublePrecision('lat').notNull(),
     lng: doublePrecision('lng').notNull(),
@@ -40,7 +43,11 @@ export const fields = pgTable(
   },
   (t) => [
     index('fields_status_idx').on(t.status),
-    check('fields_type_check', sql`${t.type} in ('futbol-8', 'futbol-9', 'futbol-11')`),
+    check(
+      'fields_type_check',
+      sql`${t.type} in ('futbol-6', 'futbol-7', 'futbol-8', 'futbol-9', 'futbol-11')`,
+    ),
+    check('fields_city_check', sql`${t.city} in ('tacna', 'lima')`),
     check('fields_status_check', sql`${t.status} in ('pending', 'approved', 'rejected')`),
   ],
 )

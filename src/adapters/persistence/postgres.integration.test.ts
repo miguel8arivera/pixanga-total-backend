@@ -20,7 +20,8 @@ const registration: Registration = {
   email: 'ana@example.com',
   consent: true,
   fieldName: 'El Sol 1',
-  fieldType: 'futbol-8',
+  fieldType: 'futbol-7',
+  city: 'tacna',
   address: 'Av. Bolognesi 123',
   lat: -18.01,
   lng: -70.25,
@@ -78,7 +79,9 @@ describe('postgres repositories', () => {
 
     await approvedFieldRequest(app)
 
-    expect(await app.fields.listPublicFields()).toMatchObject([{ name: 'El Sol 1', lat: -18.01 }])
+    expect(await app.fields.listPublicFields()).toMatchObject([
+      { name: 'El Sol 1', city: 'tacna', lat: -18.01 },
+    ])
     expect(await app.fields.listClients()).toEqual([{ name: 'Canchas El Sol' }])
   })
 

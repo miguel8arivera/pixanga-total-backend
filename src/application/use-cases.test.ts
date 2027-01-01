@@ -12,7 +12,8 @@ const registration: Registration = {
   email: 'ana@example.com',
   consent: true,
   fieldName: 'El Sol 1',
-  fieldType: 'futbol-8',
+  fieldType: 'futbol-7',
+  city: 'tacna',
   address: 'Av. Bolognesi 123',
   lat: -18.01,
   lng: -70.25,
@@ -55,6 +56,36 @@ describe('fields', () => {
     expect(published).toHaveLength(1)
     expect(JSON.stringify(published)).not.toContain(registration.phone)
     expect(await app.fields.listClients()).toEqual([{ name: 'Canchas El Sol' }])
+  })
+
+  it.each([
+    ['tacna', ['futbol-7', 'futbol-11']],
+    ['lima', ['futbol-6', 'futbol-7', 'futbol-9', 'futbol-11']],
+  ])('accepts only the field types of %s (R10)', async (city, offered) => {
+    const accepted = []
+    for (const fieldType of ['futbol-6', 'futbol-7', 'futbol-8', 'futbol-9', 'futbol-11']) {
+      try {
+        await app.fields.registerField({ ...registration, city, fieldType })
+        accepted.push(fieldType)
+      } catch (error) {
+        expect(error).toMatchObject({ issues: { fieldType: expect.any(String) } })
+      }
+    }
+
+    expect(accepted).toEqual(offered)
+  })
+
+  it('rejects an unknown city (R10)', async () => {
+    await expect(
+      app.fields.registerField({ ...registration, city: 'cusco' }),
+    ).rejects.toMatchObject({ issues: { city: expect.any(String) } })
+  })
+
+  it('accepts a contact without email, but not a wrong one (R11)', async () => {
+    await expect(app.fields.registerField({ ...registration, email: '' })).resolves.toBeDefined()
+    await expect(
+      app.fields.registerField({ ...registration, email: 'ana@' }),
+    ).rejects.toMatchObject({ issues: { email: expect.any(String) } })
   })
 
   it('cannot moderate a field twice', async () => {

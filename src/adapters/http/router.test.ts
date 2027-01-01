@@ -11,7 +11,8 @@ const registration = {
   email: 'ana@example.com',
   consent: true,
   fieldName: 'El Sol 1',
-  fieldType: 'futbol-8',
+  fieldType: 'futbol-7',
+  city: 'tacna',
   address: 'Av. Bolognesi 123',
   lat: -18.01,
   lng: -70.25,
@@ -77,6 +78,7 @@ describe('public API', () => {
 
     expect(Object.keys(fields.data[0]).sort()).toEqual([
       'address',
+      'city',
       'id',
       'lat',
       'lng',

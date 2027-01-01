@@ -10,7 +10,7 @@ import {
 import type { Clock, FieldRepository, IdGenerator } from './ports.js'
 
 /** What anyone may see: no owner data. */
-export type PublicField = Pick<Field, 'id' | 'name' | 'type' | 'address' | 'lat' | 'lng'>
+export type PublicField = Pick<Field, 'id' | 'name' | 'type' | 'city' | 'address' | 'lat' | 'lng'>
 
 export function fieldUseCases(fields: FieldRepository, clock: Clock, ids: IdGenerator) {
   return {
@@ -26,10 +26,11 @@ export function fieldUseCases(fields: FieldRepository, clock: Clock, ids: IdGene
 
     async listPublicFields(): Promise<PublicField[]> {
       const approved = await fields.findByStatus('approved')
-      return approved.map(({ id, name, type, address, lat, lng }) => ({
+      return approved.map(({ id, name, type, city, address, lat, lng }) => ({
         id,
         name,
         type,
+        city,
         address,
         lat,
         lng,

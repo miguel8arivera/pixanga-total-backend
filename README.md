@@ -52,7 +52,9 @@ The pipeline deploys. To deploy by hand, use the frontend URL without a trailing
 npx cdk deploy PixangaBackendProd --parameters FrontendOrigin=https://<distribution>.cloudfront.net
 ```
 
-Then create the administrator in the Cognito user pool. Every user in that pool is an administrator, and self sign-up is disabled.
+Then create the administrator in the Cognito user pool. Every user in that pool is an administrator, and self sign-up is disabled. Their email must be verified (`email_verified=true`), because password recovery sends the code there.
+
+A sign-in lasts 24 hours at most. Afterwards the administrator has to sign in again.
 
 ## Pipeline
 

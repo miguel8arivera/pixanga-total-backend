@@ -1,8 +1,19 @@
 import { type Contact, contactIssues, textIssue } from './contact.js'
 import { assertNoIssues, DomainError } from './errors.js'
 
-export const FIELD_TYPES = ['futbol-8', 'futbol-9', 'futbol-11'] as const
+// 'futbol-8' is no longer offered in any city: it stays for fields registered before that.
+export const FIELD_TYPES = ['futbol-6', 'futbol-7', 'futbol-8', 'futbol-9', 'futbol-11'] as const
 export type FieldType = (typeof FIELD_TYPES)[number]
+
+export const CITIES = ['tacna', 'lima'] as const
+export type City = (typeof CITIES)[number]
+
+/** The field types that can be registered in each city. */
+const TYPES_BY_CITY: Record<City, readonly FieldType[]> = {
+  tacna: ['futbol-7', 'futbol-11'],
+  lima: ['futbol-6', 'futbol-7', 'futbol-9', 'futbol-11'],
+}
+
 export type FieldStatus = 'pending' | 'approved' | 'rejected'
 
 export interface Owner extends Contact {
@@ -18,6 +29,7 @@ export interface Field {
   ownerId: string
   name: string
   type: FieldType
+  city: City
   address: string
   lat: number
   lng: number
@@ -31,14 +43,13 @@ export interface Registration extends Contact {
   consent: boolean
   fieldName: string
   fieldType: string
+  city: string
   address: string
   lat: number
   lng: number
 }
 
-function isFieldType(value: string): value is FieldType {
-  return (FIELD_TYPES as readonly string[]).includes(value)
-}
+const findCity = (value: string) => CITIES.find((city) => city === value)
 
 /** A registration always starts as pending: it is not public until approved. */
 export function register(
@@ -56,8 +67,10 @@ export function register(
   for (const [key, message] of Object.entries(texts)) {
     if (message) issues[key] = message
   }
-  const { fieldType } = input
-  if (!isFieldType(fieldType)) issues.fieldType = 'Unknown field type.'
+  const city = findCity(input.city)
+  const type = city && TYPES_BY_CITY[city].find((offered) => offered === input.fieldType)
+  if (!city) issues.city = 'Unknown city.'
+  else if (!type) issues.fieldType = 'Not a field type of this city.'
   if (!(Math.abs(input.lat) <= 90)) issues.lat = 'Must be a latitude.'
   if (!(Math.abs(input.lng) <= 180)) issues.lng = 'Must be a longitude.'
   if (input.consent !== true) issues.consent = 'Consent is required.'
@@ -77,7 +90,8 @@ export function register(
       id: ids.fieldId,
       ownerId: ids.ownerId,
       name: input.fieldName.trim(),
-      type: fieldType as FieldType,
+      type: type as FieldType,
+      city: city as City,
       address: input.address.trim(),
       lat: input.lat,
       lng: input.lng,

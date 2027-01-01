@@ -22,7 +22,7 @@ React SPA (S3 + CloudFront) -> API Gateway (HTTP API) -> Lambda (Node 24, TypeSc
 ## Data model
 
 - `owners`: id, business_name, contact_name, phone, email, consent_at, created_at
-- `fields`: id, owner_id, name, type (`futbol-8` | `futbol-9` | `futbol-11`), address, lat, lng, status (`pending` | `approved` | `rejected`), created_at
+- `fields`: id, owner_id, name, type (`futbol-6` | `futbol-7` | `futbol-8` | `futbol-9` | `futbol-11`), city (`tacna` | `lima`), address, lat, lng, status (`pending` | `approved` | `rejected`), created_at
 - `bookings`: id, field_id, date, time, full_name, phone, email, notes, status (`pending` | `confirmed` | `cancelled`), consent_at, created_at
 
 A partial unique index on `bookings (field_id, date, time) WHERE status = 'confirmed'` enforces R7 in the database.
@@ -31,7 +31,7 @@ A partial unique index on `bookings (field_id, date, time) WHERE status = 'confi
 
 | Method and path                                     | Access | Requirements   |
 | --------------------------------------------------- | ------ | -------------- |
-| `POST /registrations`                               | public | R1, R8, R9     |
+| `POST /registrations`                               | public | R1, R8-R11     |
 | `GET /fields` (approved only)                       | public | R2, R4         |
 | `GET /clients`                                      | public | R5             |
 | `POST /bookings`                                    | public | R6, R7, R8, R9 |

@@ -4,7 +4,7 @@ Status: approved on 2026-12-28.
 
 ## Goal
 
-Players in Tacna see real fields and send booking requests that are stored. Field owners register their fields, and the administrator approves them before publication.
+Players in Tacna and Lima see real fields and send booking requests that are stored. Field owners register their fields, and the administrator approves them before publication.
 
 ## Requirements (EARS)
 
@@ -13,6 +13,8 @@ Players in Tacna see real fields and send booking requests that are stored. Fiel
 - **R1.** WHEN an owner submits the registration form, the system SHALL store the owner and the field as pending.
 - **R2.** WHILE a field is not approved, the system SHALL NOT show it publicly.
 - **R3.** WHEN the administrator approves or rejects a field, the system SHALL update its status. Only an authenticated administrator SHALL be able to do this.
+
+- **R10.** The system SHALL only accept the field types of the chosen city. Tacna: 7 and 11 a side. Lima: 6, 7, 9 and 11 a side.
 
 ### Public content
 
@@ -28,6 +30,7 @@ Players in Tacna see real fields and send booking requests that are stored. Fiel
 ### Personal data
 
 - **R9.** The system SHALL ask for consent before storing name, phone and email (Peru, Law 29733).
+- **R11.** The system SHALL accept registrations and bookings without an email.
 
 ## Out of scope for this version
 

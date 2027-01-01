@@ -9,7 +9,7 @@ import {
 import { CorsHttpMethod, HttpApi, HttpMethod } from 'aws-cdk-lib/aws-apigatewayv2'
 import { HttpUserPoolAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers'
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations'
-import { UserPool } from 'aws-cdk-lib/aws-cognito'
+import { AccountRecovery, UserPool } from 'aws-cdk-lib/aws-cognito'
 import { Runtime } from 'aws-cdk-lib/aws-lambda'
 import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs'
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs'
@@ -53,6 +53,8 @@ export class BackendStack extends Stack {
       selfSignUpEnabled: false,
       signInAliases: { email: true },
       passwordPolicy: { minLength: 12 },
+      // A forgotten password is replaced with a one-time code sent to the verified email.
+      accountRecovery: AccountRecovery.EMAIL_ONLY,
       deletionProtection: true,
       removalPolicy: RemovalPolicy.RETAIN,
     })
@@ -60,6 +62,11 @@ export class BackendStack extends Stack {
       authFlows: { userSrp: true },
       disableOAuth: true,
       preventUserExistenceErrors: true,
+      // A sign-in lasts 24 hours at most: the last access token can be issued at hour 23 and
+      // lives one more. Renewing tokens does not extend it.
+      refreshTokenValidity: Duration.hours(23),
+      accessTokenValidity: Duration.hours(1),
+      idTokenValidity: Duration.hours(1),
     })
 
     const api = new HttpApi(this, 'HttpApi', {
